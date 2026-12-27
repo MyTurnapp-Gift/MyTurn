@@ -14,8 +14,15 @@
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = "en-US";
     speech.rate = 0.85;
+    const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith("en"));
+    const female = voices.find(v =>
+      /female|zira|samantha|aria|jenny|susan|hazel|karen|victoria|google us english/i.test(v.name));
+    if (female) speech.voice = female;
+    speech.pitch = female ? 1.1 : 1.5;
     speechSynthesis.speak(speech);
   }
+
+  speechSynthesis.getVoices(); // pakia sauti mapema
 
   button.onclick = () => {
     on = true;
