@@ -17,7 +17,7 @@
 
     const button = document.createElement("button");
     button.className = "wide";
-    button.textContent = "🔔 Niarifu nikiitwa";
+      button.textContent = "🔔 Notify me";
     document.querySelector("#myTicketPanel .content").appendChild(button);
 
     const update = () => {
