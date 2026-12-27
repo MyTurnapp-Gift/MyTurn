@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyTurn - Track Your Ticket</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      text-align: center;
+      padding: 25px 15px;
+    }
+
+    .card {
+      background: white;
+      max-width: 400px;
+      margin: auto;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px #ddd;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      box-sizing: border-box;
+      font-size: 17px;
+      border-radius: 8px;
+    }
+
+    input { border: 1px solid #ccc; }
+
+    button {
+      background: #087e8b;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    #result {
+      margin-top: 20px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .waiting-time {
+      background: #e6f4f5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    .service {
+      background: #eef3fb;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h2>MYTURN</h2>
+    <p>Track Your Ticket</p>
+
+    <input id="ticket" type="text"
+      placeholder="Enter your ticket number">
+
+    <button id="checkButton" onclick="check()">
+      CHECK MY TURN
+    </button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function escapeHTML(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function check() {
+      const number =
+        document.getElementById("ticket").value.trim();
+
+      const result =
+        document.getElementById("result");
+
+      const button =
+        document.getElementById("checkButton");
+
+      if (!number) {
+        result.textContent =
+          "Please enter your ticket number.";
+        return;
+      }
+
+      button.disabled = true;
+      result.textContent = "Searching for your ticket...";
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          button.disabled = false;
+
+          if (!data || !data.success) {
+            result.textContent =
+              data && data.message
+                ? data.message
+                : "Ticket not found.";
+            return;
+          }
+
+          const peopleAhead =
+            Number(data.peopleAhead) || 0;
+
+          const status =
+            String(data.status || "").toLowerCase();
+
+          let estimatedTime = "--";
+          let statusMessage = "";
+
+          if (status === "serving") {
+            estimatedTime = "0 minutes";
+            statusMessage = "IT IS YOUR TURN!";
+          } else if (status === "waiting") {
+            estimatedTime =
+              (peopleAhead * 5) + " minutes";
+            statusMessage =
+              "PLEASE WAIT FOR YOUR TURN";
+          } else if (status === "skipped") {
+            statusMessage =
+              "YOUR TICKET WAS SKIPPED";
+          } else if (status === "completed") {
+            statusMessage =
+              "YOUR SERVICE IS COMPLETE";
+          } else {
+            statusMessage = escapeHTML(data.status);
+          }
+
+          result.innerHTML =
+            "<h3>Ticket: " +
+            escapeHTML(data.ticket) +
+            "</h3>" +
+
+            "<p>Customer: " +
+            escapeHTML(data.customer) +
+            "</p>" +
+
+            "<div class='service'>" +
+            "<strong>Your Service</strong><br>" +
+            escapeHTML(data.service || "Not available") +
+            "</div>" +
+
+            "<p>Currently Serving: " +
+            escapeHTML(data.currentTicket || "None") +
+            "</p>" +
+
+            "<p>People Ahead: " +
+            peopleAhead +
+            "</p>" +
+
+            "<div class='waiting-time'>" +
+            "<strong>Estimated Waiting Time</strong>" +
+            "<h2>" + estimatedTime + "</h2>" +
+            "<small>Based on an average of 5 minutes per customer.</small>" +
+            "</div>" +
+
+            "<h3>" + statusMessage + "</h3>";
+        })
+
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          result.textContent =
+            "Error: " + error.message;
+        })
+
+        .checkTicket(number);
+    }
+  </script>
+</body>
+</html>
