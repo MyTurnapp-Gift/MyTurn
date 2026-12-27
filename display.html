@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#062b59">
+  <title>MyTurn Public Display</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #edf4ff;
+      color: #10294b;
+    }
+
+    header {
+      background: linear-gradient(115deg, #062b59, #075bc4);
+      color: white;
+      padding: 25px 20px;
+      text-align: center;
+      border-bottom: 6px solid #eebd32;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 48px);
+    }
+
+    header h1 span { color: #ffc629; }
+
+    header p {
+      margin: 8px 0 0;
+      color: #e3edff;
+      font-size: 16px;
+    }
+
+    .status-bar {
+      max-width: 1400px;
+      margin: 18px auto;
+      padding: 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #435b78;
+      font-size: 14px;
+    }
+
+    .live {
+      color: #087b43;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 18px 25px;
+    }
+
+    .display-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .service-card {
+      background: white;
+      border: 1px solid #d7e4f5;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 5px 18px rgba(15, 54, 100, .08);
+    }
+
+    .service-header {
+      background: linear-gradient(110deg, #062b59, #075bc4);
+      color: white;
+      padding: 17px 20px;
+      font-size: clamp(17px, 2.5vw, 23px);
+      font-weight: bold;
+    }
+
+    .service-content {
+      padding: 20px;
+    }
+
+    .serving-area {
+      text-align: center;
+      background: #e4f8ec;
+      border: 1px solid #b7e5c8;
+      border-radius: 15px;
+      padding: 18px 10px;
+    }
+
+    .serving-label {
+      color: #087b43;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 0 0 8px;
+    }
+
+    .serving-number {
+      color: #075b35;
+      font-size: clamp(38px, 6vw, 65px);
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .no-serving {
+      color: #60758d;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 12px 0;
+    }
+
+    .waiting-area {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #edf4ff;
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+
+    .waiting-label {
+      color: #075bc4;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .waiting-number {
+      color: #075bc4;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .next-heading {
+      margin: 20px 0 10px;
+      color: #073b78;
+      font-size: 16px;
+    }
+
+    .next-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .next-ticket {
+      background: #fff5dc;
+      border: 1px solid #f1d58c;
+      color: #805400;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      min-width: 75px;
+      text-align: center;
+    }
+
+    .empty-next {
+      color: #7a8ca3;
+      font-size: 14px;
+    }
+
+    .error-message {
+      text-align: center;
+      color: #c62828;
+      padding: 20px;
+      font-weight: bold;
+    }
+
+    footer {
+      background: #062b59;
+      color: white;
+      text-align: center;
+      padding: 17px;
+      border-top: 4px solid #eebd32;
+      font-size: 14px;
+    }
+
+    @media(max-width: 700px) {
+      .display-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      header { padding: 20px 12px; }
+
+      .status-bar {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .service-content { padding: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>My<span>Turn</span></h1>
+  <p>Now Serving | Queue Information</p>
+</header>
+
+<div class="status-bar">
+  <div class="live">● LIVE QUEUE DISPLAY</div>
+  <div id="lastUpdated">Connecting to MyTurn...</div>
+</div>
+
+<main class="container">
+  <div class="display-grid" id="displayGrid">
+
+    <div class="service-card">
+      <div class="service-header">Loading MyTurn...</div>
+      <div class="service-content">Please wait...</div>
+    </div>
+
+  </div>
+
+  <p id="displayError" class="error-message"></p>
+</main>
+
+<footer>
+  MyTurn © 2026 | Your Turn, Without the Wait.
+</footer>
+
+<script>
+const serviceNames = [
+  "Student Registration",
+  "Bank Service",
+  "Government Service",
+  "Other Service"
+];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+function getTicketNumber(current) {
+  if (!current) return "";
+
+  if (typeof current === "object") {
+    return current.ticket ?? current.ticketNumber ?? "";
+  }
+
+  return current;
+}
+
+function createServiceCard(data) {
+  const service = escapeHTML(data.service || "Service");
+  const currentTicket = getTicketNumber(data.current);
+
+  const waitingCount = Number(data.waitingCount) || 0;
+
+  const nextTickets = Array.isArray(data.nextTickets)
+    ? data.nextTickets
+    : [];
+
+  const nextHTML = nextTickets.length
+    ? nextTickets.map(function(ticket) {
+        const number = typeof ticket === "object"
+          ? (ticket.ticket ?? ticket.ticketNumber ?? "")
+          : ticket;
+
+        return '<div class="next-ticket">' +
+          escapeHTML(number) +
+          '</div>';
+      }).join("")
+    : '<span class="empty-next">No customers waiting next.</span>';
+
+  const servingHTML = currentTicket
+    ? '<div class="serving-number">' +
+        escapeHTML(currentTicket) +
+      '</div>'
+    : '<div class="no-serving">No customer being served</div>';
+
+  return `
+    <section class="service-card">
+      <div class="service-header">${service}</div>
+
+      <div class="service-content">
+
+        <div class="serving-area">
+          <p class="serving-label">NOW SERVING</p>
+          ${servingHTML}
+        </div>
+
+        <div class="waiting-area">
+          <span class="waiting-label">CUSTOMERS WAITING</span>
+          <span class="waiting-number">${waitingCount}</span>
+        </div>
+
+        <h3 class="next-heading">NEXT TICKETS</h3>
+
+        <div class="next-list">
+          ${nextHTML}
+        </div>
+
+      </div>
+    </section>
+  `;
+}
+
+function loadPublicDisplay() {
+  google.script.run
+    .withSuccessHandler(function(data) {
+      if (!Array.isArray(data)) {
+        document.getElementById("displayError").textContent =
+          "Unable to load queue information.";
+
+        return;
+      }
+
+      const grid = document.getElementById("displayGrid");
+
+      grid.innerHTML = serviceNames.map(function(serviceName) {
+        const serviceData = data.find(function(item) {
+          return item.service === serviceName;
+        });
+
+        if (!serviceData) {
+          return createServiceCard({
+            service: serviceName,
+            current: null,
+            waitingCount: 0,
+            nextTickets: []
+          });
+        }
+
+        return createServiceCard(serviceData);
+      }).join("");
+
+      document.getElementById("displayError").textContent = "";
+
+      document.getElementById("lastUpdated").textContent =
+        "Last updated: " + new Date().toLocaleTimeString();
+    })
+    .withFailureHandler(function(error) {
+      document.getElementById("displayError").textContent =
+        "Connection error: " + error.message;
+    })
+    .getPublicDisplayData();
+}
+
+loadPublicDisplay();
+
+setInterval(loadPublicDisplay, 5000);
+</script>
+
+</body>
+</html>
