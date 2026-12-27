@@ -156,17 +156,13 @@
             escapeHTML(data.ticket) +
             "</h3>" +
 
-            "<p>Customer: " +
-            escapeHTML(data.customer) +
-            "</p>" +
-
             "<div class='service'>" +
             "<strong>Your Service</strong><br>" +
             escapeHTML(data.service || "Not available") +
             "</div>" +
 
             "<p>Currently Serving: " +
-            escapeHTML(data.currentTicket || "None") +
+           escapeHTML(data.currentlyServing || "None") +
             "</p>" +
 
             "<p>People Ahead: " +
