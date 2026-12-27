@@ -109,7 +109,7 @@
     bars.replaceChildren(
            chart("Ticket Status", status),
       chart("Services", rows("serviceReport")),
-      chart("Customers by Hour", rows("hourlyReport").filter(r => r[1] > 0))))
+           chart("Customers by Hour", rows("hourlyReport").filter(r => r[1] > 0))
     );
   }
   const watch = new MutationObserver(draw);
