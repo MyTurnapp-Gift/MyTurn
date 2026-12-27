@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>MyTurn</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script src="app.js"></script>
+
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:#edf4ff;color:#10294b}
+    header{background:linear-gradient(115deg,#062b59,#075bc4);color:white;padding:16px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:5px solid #eebd32}
+    header h1{margin:0;font-size:32px}header h1 span{color:#ffc629}
+    header p{margin:4px 0 0;color:#e3edff;font-size:13px}
+    .container{max-width:1500px;margin:18px auto;padding:0 16px}
+    .card{background:white;border:1px solid #d7e4f5;border-radius:15px;box-shadow:0 4px 14px #0f366410;overflow:hidden;margin-bottom:17px}
+    .section-heading{background:linear-gradient(110deg,#062b59,#075bc4);color:white;padding:13px 17px;font-size:18px;font-weight:bold;display:flex;justify-content:space-between;gap:10px}
+    .content{padding:17px}
+    button{border:0;padding:11px 16px;border-radius:8px;background:#075bc4;color:white;font-weight:bold;cursor:pointer;font-size:13px}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .green{background:#159653}.orange{background:#d97706}.dark{background:#263d5d}.gold{background:#ffc629;color:#082d5c}
+    .wide{width:100%}
+    input,select{width:100%;padding:12px;border:1px solid #cbd8e8;border-radius:8px;font-size:14px;margin:6px 0 12px;background:white;color:#142b49}
+    label{display:block;font-weight:bold;font-size:13px;margin-top:8px}
+    .hidden{display:none!important}
+    .message{font-size:13px;font-weight:bold;color:#16834b;margin-top:10px;overflow-wrap:anywhere}
+    .error{color:#c62828}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:17px}
+    .summary-item{padding:17px;border-radius:13px;background:#dcecff;text-align:center;border:1px solid #bfd9fa}
+    .summary-item:nth-child(2){background:#dff7e9;border-color:#bce8cd}
+    .summary-item:nth-child(3){background:#eee6ff;border-color:#d9c9fa}
+    .summary-item strong{display:block;font-size:30px;color:#092d5b;margin:7px}
+    .public-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px}
+    .public-service{border:1px solid #d5e3f5;border-radius:11px;text-align:center;overflow:hidden;background:#f1f6ff}
+    .public-service:nth-child(2){background:#effaf3}
+    .public-service:nth-child(3){background:#fff5eb}
+    .public-service:nth-child(4){background:#f6f0ff}
+    .public-service h3{margin:0;padding:12px;background:#075bc4;color:white;font-size:14px}
+    .public-service:nth-child(2) h3{background:#12834b}
+    .public-service:nth-child(3) h3{background:#e87513}
+    .public-service:nth-child(4) h3{background:#7040b7}
+    .public-service .number{font-size:27px;font-weight:900;padding:13px;color:#075bc4}
+    .public-service p{font-size:12px;margin:7px}
+    .dashboard-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+    .service-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+    .service-option{padding:12px;border:1px solid #d5e3f5;border-radius:9px;background:#f3f7fd;text-align:center;font-size:12px;font-weight:bold}
+    .ticket-main{text-align:center;padding:16px;background:#e5f1ff;border-radius:10px}
+    .ticket-main strong{display:block;font-size:34px;color:#075bc4}
+    .ticket-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+    .ticket-item,.stat-box{background:#f2f7ff;border:1px solid #d9e5f4;border-radius:9px;padding:12px 5px;text-align:center}
+    .ticket-item strong,.stat-box strong{display:block;font-size:24px;color:#075bc4;margin-top:6px;overflow-wrap:anywhere}
+    .ticket-status{text-align:center;font-weight:bold;color:#087b43}
+    .admin-top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .admin-inner{background:#f3f7fd;border:1px solid #d9e5f4;border-radius:10px;padding:13px;margin:12px 0}
+    .admin-number{font-size:28px;color:#075bc4;font-weight:bold;margin:5px 0}
+    .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+    .stats-grid .stat-box p{font-size:11px;margin:0}
+    .analytics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+    .metric{padding:14px;background:#f2f7ff;border:1px solid #d9e5f4;border-radius:10px}
+    .metric small{color:#526780;font-weight:bold}
+    .metric strong{display:block;font-size:25px;color:#075bc4;margin-top:8px}
+    .report-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+    .report-table th,.report-table td{padding:10px;border-bottom:1px solid #dce5f0;text-align:left}
+    .report-table th{background:#edf4ff;color:#173d70}
+    .report-scroll{overflow-x:auto}
+    .admin-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .display-link{display:inline-block;text-decoration:none;background:#263d5d;color:white;padding:11px 15px;border-radius:8px;font-size:13px;font-weight:bold}
+    footer{text-align:center;padding:17px;background:#062b59;color:white;border-top:4px solid #eebd32;font-size:13px;margin-top:20px}
+    @media(max-width:850px){.public-grid{grid-template-columns:repeat(2,1fr)}.analytics-grid{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:650px){header h1{font-size:26px}.container{padding:0 9px}.summary{grid-template-columns:1fr 1fr}.summary-item:last-child{grid-column:span 2}.dashboard-grid{grid-template-columns:1fr}.admin-top{grid-template-columns:1fr}.analytics-grid{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:repeat(2,1fr)}.public-grid{gap:7px;padding:8px}.public-service .number{font-size:23px}.content{padding:13px}}
+    @media print{header button,#adminLoginSection button,.admin-buttons,.display-link,.no-print,footer{display:none!important}body{background:white}.container{max-width:none}.card{box-shadow:none;break-inside:avoid}}
+  </style>
+</head>
+
+<body>
+<header>
+  <div>
+    <h1>My<span>Turn</span></h1>
+    <p>Your Turn, Without the Wait.</p>
+  </div>
+  <button class="gold" onclick="openAdminLogin()">⚙ Admin</button>
+</header>
+
+<div class="container">
+
+  <section class="summary">
+    <div class="summary-item">
+      NOW SERVING
+      <strong id="currentNumber">--</strong>
+      <small id="currentCustomer">No customer being served</small>
+    </div>
+    <div class="summary-item">
+      WAITING IN MYTURN
+      <strong id="waitingCount">0</strong>
+      <small>Customers waiting</small>
+    </div>
+    <div class="summary-item">
+      MYTURN OVERVIEW
+      <strong id="overviewCurrent">--</strong>
+      <small>Currently serving</small>
+      <small>Waiting: <b id="overviewWaiting">0</b></small>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-heading">
+      <span>▣ Public Queue Display</span>
+      <small id="publicLastUpdated">Connecting...</small>
+    </div>
+    <div class="public-grid" id="publicGrid">Loading...</div>
+    <p id="publicError" class="message"></p>
+  </section>
+
+  <div class="dashboard-grid">
+
+    <section class="card">
+      <div class="section-heading">▶ Get Started</div>
+      <div class="content">
+
+        <div id="welcomeStep">
+          <h2>Welcome to MyTurn</h2>
+          <p>Save your time. Manage your turn easily.</p>
+          <button onclick="showServiceStep();enableCustomerSound()">Get Started</button>
+        </div>
+
+        <div id="serviceStep" class="hidden">
+          <h3>Choose Your Service</h3>
+          <div class="service-grid">
+            <div class="service-option">🎓 Student Registration</div>
+            <div class="service-option">🏦 Bank Service</div>
+            <div class="service-option">🏛 Government Service</div>
+            <div class="service-option">▦ Other Service</div>
+          </div>
+          <label for="serviceType">Select Your Service</label>
+          <select id="serviceType" onchange="refreshQueue()">
+            <option value="">-- Select Service --</option>
+            <option>Student Registration</option>
+            <option>Bank Service</option>
+            <option>Government Service</option>
+            <option>Other Service</option>
+          </select>
+          <button class="wide" onclick="showDetailsStep()">Continue</button>
+        </div>
+
+        <div id="detailsStep" class="hidden">
+          <h3>Enter Your Details</h3>
+          <p id="selectedService"></p>
+          <label for="customerName">Customer Name</label>
+          <input id="customerName" placeholder="Enter your full name">
+          <button class="green wide" id="getTicketButton" onclick="getTicket()">🎟 Get My Ticket</button>
+          <p id="ticketMessage" class="message"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="myTicketPanel" class="card hidden">
+      <div class="section-heading">🎟 Your Ticket Status</div>
+      <div class="content">
+        <div class="ticket-main">
+          YOUR TICKET
+          <strong id="myTicketNumber">--</strong>
+        </div>
+        <div class="ticket-grid">
+          <div class="ticket-item">Position<strong id="myPosition">--</strong></div>
+          <div class="ticket-item">People Ahead<strong id="peopleAhead">--</strong></div>
+          <div class="ticket-item">Estimated Wait<strong id="estimatedTime">--</strong></div>
+        </div>
+        <p style="font-size:11px;text-align:center">Estimated using 5 minutes per customer ahead.</p>
+        <p id="myTicketStatus" class="ticket-status">Waiting for update...</p>
+        <button id="rejoinButton" class="orange wide hidden" onclick="rejoinMyQueue()">↻ Rejoin Queue</button>
+        <p id="rejoinMessage" class="message"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <section id="adminLoginSection" class="card hidden">
+    <div class="section-heading">🔐 Admin Access</div>
+    <div class="content">
+      <div id="adminLoginForm">
+        <label for="adminPin">Admin PIN</label>
+        <input id="adminPin" type="password" placeholder="Enter Admin PIN">
+        <button onclick="login()">Login</button>
+        <button class="dark" onclick="closeAdminLogin()">Cancel</button>
+        <p id="adminLoginMessage" class="message error"></p>
+      </div>
+
+      <!-- ADMIN DASHBOARD -->
+      <div id="adminPanel" class="hidden">
+
+        <h2>MyTurn Analytics & Reports</h2>
+        <p>Manage service providers, queue activity and performance.</p>
+
+        <div class="admin-inner">
+          <label for="adminService">Select Service</label>
+          <select id="adminService" onchange="onAdminServiceChange()">
+            <option>Student Registration</option>
+            <option>Bank Service</option>
+            <option>Government Service</option>
+            <option>Other Service</option>
+          </select>
+
+          <h3>Service Provider</h3>
+          <p id="providerCurrent">No provider registered for this service.</p>
+          <label for="providerName">Provider Name</label>
+          <input id="providerName" maxlength="80" placeholder="Enter provider name">
+          <div class="admin-buttons">
+            <button class="green" onclick="saveProvider()">Save Provider</button>
+            <button class="dark" onclick="changeProvider()">Change Provider</button>
+          </div>
+          <p id="providerMessage" class="message"></p>
+        </div>
+
+        <div class="admin-top">
+          <div class="admin-inner">
+            <h3>Currently Serving</h3>
+            <div class="admin-number" id="adminCurrent">--</div>
+            <p id="adminCurrentCustomer">No customer being served</p>
+          </div>
+          <div class="admin-inner">
+            <h3>Customers Waiting</h3>
+            <div class="admin-number" id="adminWaiting">0</div>
+          </div>
+          <div class="admin-inner">
+            <h3>Selected Provider</h3>
+            <div class="admin-number" id="adminProviderDisplay">--</div>
+            <p id="statsServiceName">Selected Service</p>
+          </div>
+        </div>
+
+        <div class="admin-buttons">
+          <button class="green" onclick="nextCustomer()">📢 Call Next Customer</button>
+          <button class="orange" onclick="skipCustomer()">Skip Current</button>
+          <button class="dark" onclick="logout()">Logout</button>
+        </div>
+        <p id="adminStatus" class="message"></p>
+
+        <h3>Service Statistics</h3>
+        <div class="stats-grid">
+          <div class="stat-box"><p>Total Tickets</p><strong id="statTotal">0</strong></div>
+          <div class="stat-box"><p>Waiting</p><strong id="statWaiting">0</strong></div>
+          <div class="stat-box"><p>Serving</p><strong id="statServing">0</strong></div>
+          <div class="stat-box"><p>Completed</p><strong id="statCompleted">0</strong></div>
+          <div class="stat-box"><p>Skipped</p><strong id="statSkipped">0</strong></div>
+        </div>
+        <p id="statisticsMessage" class="message"></p>
+
+        <hr style="border:0;border-top:1px solid #dce5f0;margin:22px 0">
+
+        <h2>📊 Analytics Overview</h2>
+        <label for="reportPeriod">Report Period</label>
+        <select id="reportPeriod" onchange="loadAnalytics()">
+          <option value="today">Today</option>
+          <option value="week">Last 7 Days</option>
+          <option value="month">This Month</option>
+          <option value="all">All Time</option>
+        </select>
+
+        <div class="analytics-grid">
+          <div class="metric"><small>Total Tickets</small><strong id="aTotal">0</strong></div>
+          <div class="metric"><small>Completed</small><strong id="aCompleted">0</strong></div>
+          <div class="metric"><small>Waiting</small><strong id="aWaiting">0</strong></div>
+          <div class="metric"><small>Skipped</small><strong id="aSkipped">0</strong></div>
+          <div class="metric"><small>Average Waiting</small><strong id="aWait">0 min</strong></div>
+          <div class="metric"><small>Average Service</small><strong id="aDuration">0 min</strong></div>
+          <div class="metric"><small>Currently Serving</small><strong id="aServing">0</strong></div>
+          <div class="metric"><small>Peak Customer Hour</small><strong id="aPeak">--</strong></div>
+        </div>
+
+        <h3>Provider Performance</h3>
+        <div class="report-scroll">
+          <table class="report-table">
+            <thead><tr><th>Provider</th><th>Customers Served</th><th>Average Service</th></tr></thead>
+            <tbody id="providerReport"><tr><td colspan="3">No report data yet.</td></tr></tbody>
+          </table>
+        </div>
+
+        <h3>Service Performance</h3>
+        <div class="report-scroll">
+          <table class="report-table">
+            <thead><tr><th>Service</th><th>Total</th><th>Completed</th><th>Waiting</th><th>Skipped</th></tr></thead>
+            <tbody id="serviceReport"><tr><td colspan="5">No report data yet.</td></tr></tbody>
+          </table>
+        </div>
+
+        <h3>Customer Traffic by Hour</h3>
+        <div class="report-scroll">
+          <table class="report-table">
+            <thead><tr><th>Hour</th><th>Customers</th></tr></thead>
+            <tbody id="hourlyReport"><tr><td colspan="2">No report data yet.</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="admin-buttons no-print">
+          <button onclick="loadAnalytics()">↻ Refresh Reports</button>
+          <button class="dark" onclick="window.print()">🖨 Print / Save PDF</button>
+          <a class="display-link" href="?page=display" target="_blank">📺 Public Display</a>
+        </div>
+        <p id="analyticsMessage" class="message"></p>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>MyTurn © 2026 | Your Turn, Without the Wait.</footer>
+
+<script>
+let adminPin = "";
+let myTicket = localStorage.getItem("queueLessTicket");
+let myService = localStorage.getItem("queueLessService") || "";
+let deviceId = localStorage.getItem("queueLessDeviceId");
+
+if (!deviceId) {
+  deviceId = "QL-" + crypto.randomUUID();
+  localStorage.setItem("queueLessDeviceId", deviceId);
+}
+
+let previousTicketStatus = null;
+let customerAudioContext = null;
+let currentProvider = "";
+
+const publicServices = [
+  "Student Registration",
+  "Bank Service",
+  "Government Service",
+  "Other Service"
+];
+
+function showMessage(id, message, error = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = message;
+  el.className = error ? "message error" : "message";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+/* CUSTOMER SOUND */
+
+function enableCustomerSound() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  if (!customerAudioContext) customerAudioContext = new AudioContext();
+  if (customerAudioContext.state === "suspended") customerAudioContext.resume();
+}
+
+function playCustomerNotification() {
+  try {
+    if (!customerAudioContext) return;
+    if (customerAudioContext.state === "suspended") customerAudioContext.resume();
+
+    const oscillator = customerAudioContext.createOscillator();
+    const gain = customerAudioContext.createGain();
+    oscillator.connect(gain);
+    gain.connect(customerAudioContext.destination);
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(880, customerAudioContext.currentTime);
+    gain.gain.setValueAtTime(0.3, customerAudioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, customerAudioContext.currentTime + 0.6);
+    oscillator.start();
+    oscillator.stop(customerAudioContext.currentTime + 0.6);
+  } catch(e) {
+    console.log(e);
+  }
+}
+
+/* CUSTOMER STEPS */
+
+function showServiceStep() {
+  document.getElementById("welcomeStep").classList.add("hidden");
+  document.getElementById("serviceStep").classList.remove("hidden");
+}
+
+function showDetailsStep() {
+  const service = document.getElementById("serviceType").value;
+  if (!service) return alert("Please choose a service first.");
+
+  document.getElementById("serviceStep").classList.add("hidden");
+  document.getElementById("detailsStep").classList.remove("hidden");
+  document.getElementById("selectedService").textContent = "Selected Service: " + service;
+}
+
+/* GET TICKET */
+
+function getTicket() {
+  const name = document.getElementById("customerName").value.trim();
+  const service = document.getElementById("serviceType").value;
+  const button = document.getElementById("getTicketButton");
+
+  if (!name) return showMessage("ticketMessage", "Please enter your name.", true);
+  if (!service) return showMessage("ticketMessage", "Please choose a service.", true);
+
+  button.disabled = true;
+  showMessage("ticketMessage", "Generating your ticket...");
+
+  google.script.run
+    .withSuccessHandler(result => {
+      button.disabled = false;
+      if (!result || !result.success) {
+        return showMessage("ticketMessage", "Ticket could not be created.", true);
+      }
+
+      myTicket = String(result.ticket);
+      myService = service;
+      localStorage.setItem("queueLessTicket", myTicket);
+      localStorage.setItem("queueLessService", myService);
+
+      document.getElementById("myTicketPanel").classList.remove("hidden");
+      document.getElementById("myTicketNumber").textContent = myTicket;
+      document.getElementById("customerName").value = "";
+
+      showMessage("ticketMessage", "Your ticket number is: " + myTicket);
+      refreshQueue(service);
+      refreshMyTicket();
+    })
+    .withFailureHandler(error => {
+      button.disabled = false;
+      showMessage("ticketMessage", error.message, true);
+    })
+    .takeTicket(name, service, deviceId);
+}
+
+/* QUEUE SUMMARY */
+
+function refreshQueue(serviceOverride) {
+  const chosen = document.getElementById("serviceType").value;
+  const service = serviceOverride || chosen || myService;
+
+  if (!service) {
+    document.getElementById("currentNumber").textContent = "--";
+    document.getElementById("currentCustomer").textContent = "Choose a service to view its queue";
+    document.getElementById("waitingCount").textContent = "0";
+    document.getElementById("overviewCurrent").textContent = "--";
+    document.getElementById("overviewWaiting").textContent = "0";
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(data => {
+      if (!data) return;
+      document.getElementById("currentNumber").textContent =
+        data.current ? data.current.ticket : "--";
+      document.getElementById("currentCustomer").textContent =
+        data.current ? (data.current.customer || "Customer being served") : "No customer being served";
+
+      const count = Array.isArray(data.waiting) ? data.waiting.length : 0;
+      document.getElementById("waitingCount").textContent = count;
+      document.getElementById("overviewCurrent").textContent =
+        data.current ? data.current.ticket : "--";
+      document.getElementById("overviewWaiting").textContent = count;
+
+      if (myTicket) refreshMyTicket();
+    })
+    .withFailureHandler(error => console.log(error))
+    .getQueue(service);
+}
+
+/* PUBLIC DISPLAY */
+
+function refreshPublicDisplay() {
+  google.script.run
+    .withSuccessHandler(data => {
+      if (!Array.isArray(data)) return;
+
+      document.getElementById("publicGrid").innerHTML =
+        publicServices.map(service => {
+          const item = data.find(x => x.service === service) || {};
+          const current = item.current && item.current !== "--" ? item.current : "--";
+          const next = Array.isArray(item.nextTickets) ? item.nextTickets : [];
+
+          return `
+            <div class="public-service">
+              <h3>${escapeHTML(service)}</h3>
+              <p>NOW SERVING</p>
+              <div class="number">${escapeHTML(current)}</div>
+              <p><b>Waiting: ${Number(item.waitingCount) || 0}</b></p>
+              <p>NEXT TICKETS</p>
+              <p>${next.length ? next.map(t => escapeHTML(t)).join(" · ") : "No next tickets"}</p>
+            </div>`;
+        }).join("");
+
+      document.getElementById("publicLastUpdated").textContent =
+        "Live | " + new Date().toLocaleTimeString();
+      document.getElementById("publicError").textContent = "";
+    })
+    .withFailureHandler(error => {
+      document.getElementById("publicError").textContent = error.message;
+    })
+    .getPublicDisplayData();
+}
+
+/* CUSTOMER TICKET STATUS */
+
+function refreshMyTicket() {
+  if (!myTicket) return;
+
+  document.getElementById("myTicketPanel").classList.remove("hidden");
+  document.getElementById("myTicketNumber").textContent = myTicket;
+
+  google.script.run
+    .withSuccessHandler(data => {
+      if (!data || !data.success) {
+        document.getElementById("myTicketStatus").textContent =
+          data ? data.message : "Unable to load ticket.";
+        return;
+      }
+
+      if (data.service) {
+        myService = data.service;
+        localStorage.setItem("queueLessService", myService);
+      }
+
+      const status = String(data.status).toLowerCase().trim();
+      const rejoin = document.getElementById("rejoinButton");
+
+      if (status === "serving" && previousTicketStatus === "waiting") {
+        playCustomerNotification();
+      }
+      previousTicketStatus = status;
+
+      if (status === "waiting") {
+        document.getElementById("myPosition").textContent = data.position;
+        document.getElementById("peopleAhead").textContent = data.peopleAhead;
+        document.getElementById("estimatedTime").textContent =
+          (Number(data.peopleAhead) * 5) + " min";
+        document.getElementById("myTicketStatus").textContent = "You are waiting in the queue.";
+        rejoin.classList.add("hidden");
+      } else if (status === "serving") {
+        document.getElementById("myPosition").textContent = "Serving";
+        document.getElementById("peopleAhead").textContent = "0";
+        document.getElementById("estimatedTime").textContent = "0 min";
+        document.getElementById("myTicketStatus").textContent = "It is your turn. You are being served!";
+        rejoin.classList.add("hidden");
+      } else if (status === "skipped") {
+        document.getElementById("myPosition").textContent = "--";
+        document.getElementById("peopleAhead").textContent = "--";
+        document.getElementById("estimatedTime").textContent = "--";
+        document.getElementById("myTicketStatus").textContent = "Your ticket was skipped. You can rejoin the queue.";
+        rejoin.classList.remove("hidden");
+      } else if (status === "completed") {
+        document.getElementById("myPosition").textContent = "--";
+        document.getElementById("peopleAhead").textContent = "--";
+        document.getElementById("estimatedTime").textContent = "--";
+        document.getElementById("myTicketStatus").textContent = "Your service is complete.";
+        rejoin.classList.add("hidden");
+      }
+    })
+    .withFailureHandler(error => {
+      document.getElementById("myTicketStatus").textContent = error.message;
+    })
+    .checkTicket(myTicket);
+}
+
+/* REJOIN */
+
+function rejoinMyQueue() {
+  if (!myTicket) return;
+
+  const button = document.getElementById("rejoinButton");
+  button.disabled = true;
+  showMessage("rejoinMessage", "Rejoining queue...");
+
+  google.script.run
+    .withSuccessHandler(result => {
+      button.disabled = false;
+      button.classList.add("hidden");
+      showMessage("rejoinMessage", result.message);
+      refreshQueue();
+      refreshMyTicket();
+    })
+    .withFailureHandler(error => {
+      button.disabled = false;
+      showMessage("rejoinMessage", error.message, true);
+    })
+    .rejoinQueue(myTicket, deviceId);
+}
+
+/* ADMIN LOGIN */
+
+function openAdminLogin() {
+  document.getElementById("adminLoginSection").classList.remove("hidden");
+  document.getElementById("adminLoginSection").scrollIntoView({behavior:"smooth"});
+}
+
+function closeAdminLogin() {
+  document.getElementById("adminLoginSection").classList.add("hidden");
+}
+
+function login() {
+  const pin = document.getElementById("adminPin").value;
+  const message = document.getElementById("adminLoginMessage");
+  message.textContent = "";
+
+  if (!pin) {
+    message.textContent = "Please enter your Admin PIN.";
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(result => {
+      if (result && result.success) {
+        adminPin = result.token;
+        document.getElementById("adminLoginForm").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("adminPin").value = "";
+
+        showMessage("adminStatus", "Admin login successful.");
+        onAdminServiceChange();
+        loadAnalytics();
+      } else if (result && result.locked) {
+        message.textContent = "Too many failed attempts. Login locked for 15 minutes.";
+      } else {
+        message.textContent = result && result.message
+          ? result.message
+          : "Incorrect PIN. " + (result ? result.attemptsLeft : "") + " attempt(s) remaining.";
+      }
+    })
+    .withFailureHandler(error => {
+      message.textContent = error.message || "Login failed.";
+    })
+    .adminLogin(pin);
+}
+
+/* PROVIDER NAME */
+
+function onAdminServiceChange() {
+  if (!adminPin) return;
+
+  const service = document.getElementById("adminService").value;
+  document.getElementById("providerName").value = "";
+  document.getElementById("providerCurrent").textContent = "Loading provider...";
+
+  google.script.run
+    .withSuccessHandler(result => {
+      currentProvider = result.provider || "";
+      document.getElementById("providerCurrent").textContent =
+        currentProvider
+          ? "Current provider: " + currentProvider
+          : "No provider registered for this service.";
+      document.getElementById("adminProviderDisplay").textContent =
+        currentProvider || "--";
+      document.getElementById("providerName").value = currentProvider;
+      showMessage("providerMessage", "");
+    })
+    .withFailureHandler(error => {
+      showMessage("providerMessage", error.message, true);
+    })
+    .getServiceProvider(adminPin, service);
+
+  refreshAdminQueue();
+  refreshAdminStatistics(service);
+}
+
+function saveProvider() {
+  if (!adminPin) return;
+
+  const service = document.getElementById("adminService").value;
+  const name = document.getElementById("providerName").value.trim();
+
+  if (!name) {
+    return showMessage("providerMessage", "Please enter provider name.", true);
+  }
+
+  showMessage("providerMessage", "Saving provider...");
+
+  google.script.run
+    .withSuccessHandler(result => {
+      currentProvider = result.provider;
+      document.getElementById("providerCurrent").textContent =
+        "Current provider: " + currentProvider;
+      document.getElementById("adminProviderDisplay").textContent =
+        currentProvider;
+      showMessage("providerMessage", "Provider saved for " + service + ".");
+    })
+    .withFailureHandler(error => {
+      showMessage("providerMessage", error.message, true);
+    })
+    .setServiceProvider(adminPin, service, name);
+}
+
+function changeProvider() {
+  document.getElementById("providerName").focus();
+  document.getElementById("providerName").select();
+  showMessage("providerMessage", "Enter the new provider name, then press Save Provider.");
+}
+
+/* ADMIN QUEUE */
+
+function refreshAdminQueue() {
+  if (!adminPin) return;
+
+  const service = document.getElementById("adminService").value;
+
+  google.script.run
+    .withSuccessHandler(data => {
+      document.getElementById("adminCurrent").textContent =
+        data.current ? data.current.ticket : "--";
+      document.getElementById("adminCurrentCustomer").textContent =
+        data.current ? data.current.customer : "No customer being served";
+      document.getElementById("adminWaiting").textContent =
+        Array.isArray(data.waiting) ? data.waiting.length : 0;
+    })
+    .withFailureHandler(error => showMessage("adminStatus", error.message, true))
+    .getAdminQueue(service, adminPin);
+}
+
+function refreshAdminStatistics(service) {
+  if (!adminPin) return;
+
+  google.script.run
+    .withSuccessHandler(data => {
+      document.getElementById("statTotal").textContent = data.total ?? 0;
+      document.getElementById("statWaiting").textContent = data.waiting ?? 0;
+      document.getElementById("statServing").textContent = data.serving ?? 0;
+      document.getElementById("statCompleted").textContent = data.completed ?? 0;
+      document.getElementById("statSkipped").textContent = data.skipped ?? 0;
+      showMessage("statisticsMessage", "Statistics updated.");
+    })
+    .withFailureHandler(error => showMessage("statisticsMessage", error.message, true))
+    .getAdminStatistics(adminPin, service);
+}
+
+/* CALL NEXT AND SKIP */
+
+function nextCustomer() {
+  if (!adminPin) return;
+
+  const service = document.getElementById("adminService").value;
+
+  if (!currentProvider) {
+    return showMessage("adminStatus", "Please save the provider name first.", true);
+  }
+
+  showMessage("adminStatus", "Calling next customer...");
+
+  google.script.run
+    .withSuccessHandler(ticket => {
+      showMessage("adminStatus",
+        ticket === null
+          ? "No customers are waiting for " + service + "."
+          : "Now serving ticket " + ticket + " | Provider: " + currentProvider
+      );
+      refreshAdminQueue();
+      refreshAdminStatistics(service);
+      refreshQueue(service);
+      refreshPublicDisplay();
+      loadAnalytics();
+    })
+    .withFailureHandler(error => showMessage("adminStatus", error.message, true))
+    .callNext(adminPin, service);
+}
+
+function skipCustomer() {
+  if (!adminPin) return;
+
+  const service = document.getElementById("adminService").value;
+  showMessage("adminStatus", "Skipping current customer...");
+
+  google.script.run
+    .withSuccessHandler(success => {
+      showMessage("adminStatus", success ? "Customer skipped." : "No customer to skip.");
+      refreshAdminQueue();
+      refreshAdminStatistics(service);
+      refreshQueue(service);
+      refreshPublicDisplay();
+    })
+    .withFailureHandler(error => showMessage("adminStatus", error.message, true))
+    .skipCurrent(adminPin, service);
+}
+
+/* ANALYTICS AND REPORTS */
+
+function loadAnalytics() {
+  if (!adminPin) return;
+
+  const period = document.getElementById("reportPeriod").value;
+  showMessage("analyticsMessage", "Loading reports...");
+
+  google.script.run
+    .withSuccessHandler(data => {
+      if (!data) {
+        return showMessage("analyticsMessage", "No analytics data available.", true);
+      }
+
+      document.getElementById("aTotal").textContent = data.overview.total;
+      document.getElementById("aCompleted").textContent = data.overview.completed;
+      document.getElementById("aWaiting").textContent = data.overview.waiting;
+      document.getElementById("aSkipped").textContent = data.overview.skipped;
+      document.getElementById("aServing").textContent = data.overview.serving;
+      document.getElementById("aWait").textContent = data.averageWaitMinutes + " min";
+      document.getElementById("aDuration").textContent = data.averageServiceMinutes + " min";
+      document.getElementById("aPeak").textContent = data.peakHour || "--";
+
+      const providerRows = Array.isArray(data.providers) ? data.providers : [];
+      document.getElementById("providerReport").innerHTML =
+        providerRows.length
+          ? providerRows.map(p => `
+            <tr>
+              <td>${escapeHTML(p.provider)}</td>
+              <td>${Number(p.customersServed) || 0}</td>
+              <td>${Number(p.averageServiceMinutes) || 0} min</td>
+            </tr>`).join("")
+          : '<tr><td colspan="3">No completed provider records for this period.</td></tr>';
+
+      const serviceRows = Array.isArray(data.services) ? data.services : [];
+      document.getElementById("serviceReport").innerHTML =
+        serviceRows.map(s => `
+          <tr>
+            <td>${escapeHTML(s.service)}</td>
+            <td>${s.total}</td>
+            <td>${s.completed}</td>
+            <td>${s.waiting}</td>
+            <td>${s.skipped}</td>
+          </tr>`).join("");
+
+      const hours = Array.isArray(data.hourlyTraffic) ? data.hourlyTraffic : [];
+      document.getElementById("hourlyReport").innerHTML =
+        hours.length
+          ? hours.map(h => `
+            <tr><td>${escapeHTML(h.label)}</td><td>${h.customers}</td></tr>
+          `).join("")
+          : '<tr><td colspan="2">No traffic records for this period.</td></tr>';
+
+      showMessage("analyticsMessage", "Reports updated successfully.");
+    })
+    .withFailureHandler(error => showMessage("analyticsMessage", error.message, true))
+    .getAdminAnalytics(adminPin, period);
+}
+
+/* LOGOUT */
+
+function logout() {
+  const token = adminPin;
+  adminPin = "";
+  currentProvider = "";
+
+  google.script.run
+    .withSuccessHandler(() => {
+      document.getElementById("adminPanel").classList.add("hidden");
+      document.getElementById("adminLoginForm").classList.remove("hidden");
+      document.getElementById("adminPin").value = "";
+      showMessage("adminLoginMessage", "You have logged out.");
+    })
+    .withFailureHandler(error => showMessage("adminStatus", error.message, true))
+    .adminLogout(token);
+}
+
+/* INITIAL LOAD */
+
+if (myService) {
+  document.getElementById("serviceType").value = myService;
+}
+
+if (myTicket) {
+  document.getElementById("myTicketPanel").classList.remove("hidden");
+  document.getElementById("myTicketNumber").textContent = myTicket;
+  refreshMyTicket();
+}
+
+refreshQueue(myService);
+refreshPublicDisplay();
+
+setInterval(refreshQueue, 5000);
+setInterval(refreshPublicDisplay, 5000);
+
+</script>
+</body>
+</html>
