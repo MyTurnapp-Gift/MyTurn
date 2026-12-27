@@ -107,9 +107,9 @@
     const status = ["Completed", "Waiting", "Serving", "Skipped"]
       .map(n => [n, Number($("stat" + n).textContent) || 0]);
     bars.replaceChildren(
-      chart("Hali ya Tiketi", status),
-      chart("Huduma", rows("serviceReport")),
-      chart("Wateja kwa Saa", rows("hourlyReport").filter(r => r[1] > 0))
+           chart("Ticket Status", status),
+      chart("Services", rows("serviceReport")),
+      chart("Customers by Hour", rows("hourlyReport").filter(r => r[1] > 0))))
     );
   }
   const watch = new MutationObserver(draw);
