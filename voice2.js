@@ -51,7 +51,8 @@
       const number = card.querySelector(".serving-number");
       const ticket = number ? number.textContent.trim() : "";
       if (ready && on && ticket && ticket !== last[service]) {
-        say("Ticket " + ticket.replace("-", " ") + ", " + service);
+             say("Ticket number " + ticket.replace("-", " ") +
+          ", it is now your turn. Please proceed to " + service + ".");
       }
       if (ticket) last[service] = ticket;
     });
