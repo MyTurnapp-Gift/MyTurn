@@ -1,5 +1,5 @@
 // 1. BANDIKA LINK YAKO YA /exec HAPA
-const API_URL = "BANDIKA_LINK_YA_EXEC_HAPA";
+const API_URL = "https://script.google.com/macros/s/AKfycbx04OCFmMYCTVW5XfZWoEb6_vio1VDOGF5uaEHyBodsmSGdMBVFT7OwWUue73gRZDQi/exec";
 
 // 2. Inafanya google.script.run ifanye kazi nje ya Apps Script
 function makeRunner(ok, fail) {
